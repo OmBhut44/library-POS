@@ -1,0 +1,1564 @@
+/* Custom CSS for Pixeline Library Seat Management & Billing POS */
+
+:root {
+  --font-primary: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+  --sidebar-width: 250px;
+  
+  /* Modern Physics & Easing */
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-fast: all 0.2s var(--ease-spring);
+  --transition-normal: all 0.3s var(--ease-spring);
+
+  /* Multi-Layered Elevation System (Light Mode) */
+  --elevation-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --elevation-sm: 0 2px 6px -1px rgba(15, 23, 42, 0.06), 0 1px 4px -1px rgba(15, 23, 42, 0.03);
+  --elevation-md: 0 10px 24px -4px rgba(15, 23, 42, 0.07), 0 4px 10px -2px rgba(15, 23, 42, 0.03);
+  --elevation-lg: 0 20px 42px -6px rgba(15, 23, 42, 0.1), 0 8px 18px -4px rgba(15, 23, 42, 0.04);
+  --elevation-glass: 0 16px 36px -4px rgba(15, 23, 42, 0.12);
+
+  /* Luminous Glow Tokens */
+  --glow-primary: 0 0 24px -2px rgba(99, 102, 241, 0.35);
+  --glow-success: 0 0 24px -2px rgba(16, 185, 129, 0.35);
+  --glow-warning: 0 0 24px -2px rgba(245, 158, 11, 0.35);
+  --glow-danger: 0 0 24px -2px rgba(239, 68, 68, 0.35);
+
+  /* Frosted Glass Tokens (Light Mode) */
+  --glass-bg: rgba(255, 255, 255, 0.82);
+  --glass-border: rgba(255, 255, 255, 0.65);
+  --glass-blur: blur(14px);
+  --card-surface: #ffffff;
+  --card-border: rgba(226, 232, 240, 0.85);
+}
+
+[data-bs-theme="dark"] {
+  /* Multi-Layered Elevation System (Dark Mode) */
+  --elevation-xs: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --elevation-sm: 0 3px 8px -1px rgba(0, 0, 0, 0.35), 0 1px 4px -1px rgba(0, 0, 0, 0.2);
+  --elevation-md: 0 12px 28px -4px rgba(0, 0, 0, 0.45), 0 4px 12px -2px rgba(0, 0, 0, 0.3);
+  --elevation-lg: 0 24px 48px -6px rgba(0, 0, 0, 0.6), 0 10px 22px -4px rgba(0, 0, 0, 0.35);
+  --elevation-glass: 0 18px 40px -4px rgba(0, 0, 0, 0.55);
+
+  /* Frosted Glass Tokens (Dark Mode) */
+  --glass-bg: rgba(17, 24, 39, 0.82);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --card-surface: #111827;
+  --card-border: rgba(255, 255, 255, 0.08);
+}
+
+body {
+  font-family: var(--font-primary);
+  background-color: var(--bs-body-tertiary);
+  color: var(--bs-body-color);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+}
+
+/* Tabular figures for all financial stats, counts, seat badges & dates */
+.font-tabular,
+.stat-card h3,
+.stat-card h4,
+#dash-stat-today-rev,
+#dash-stat-active,
+#dash-stat-occupancy,
+.ledger-debit,
+.ledger-credit,
+.ledger-balance,
+.cash-denom-input {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom Sleek Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.4);
+  border-radius: 9999px;
+  transition: background 0.2s ease;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.65);
+}
+[data-bs-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.35);
+}
+[data-bs-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.55);
+}
+
+/* ========================================================
+   SMOOTH TAB ENTRANCE PHYSICS
+   ======================================================== */
+.tab-pane.fade.show.active {
+  animation: tabEntrance 0.32s var(--ease-spring) forwards;
+}
+
+@keyframes tabEntrance {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Sidebar Styles */
+#sidebar {
+  width: var(--sidebar-width);
+  min-width: var(--sidebar-width);
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  background: linear-gradient(180deg, #0e121e 0%, #0a0d16 100%) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.fs-7 {
+  font-size: 0.85rem;
+}
+
+.fs-8 {
+  font-size: 0.75rem;
+}
+
+.fs-9 {
+  font-size: 0.68rem;
+}
+
+.fs-10 {
+  font-size: 0.62rem;
+}
+
+.btn-xs {
+  padding: 0.15rem 0.4rem;
+  font-size: 0.72rem;
+  border-radius: 0.35rem;
+}
+
+/* Sidebar Nav Pills */
+#sidebar .nav-link {
+  color: rgba(255, 255, 255, 0.68);
+  font-weight: 500;
+  font-size: 0.875rem;
+  transition: var(--transition-fast);
+  position: relative;
+  overflow: hidden;
+}
+
+#sidebar .nav-link:hover {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.08);
+  transform: translateX(4px);
+}
+
+#sidebar .nav-link.active {
+  color: #ffffff;
+  background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+  font-weight: 600;
+  box-shadow: 0 4px 16px rgba(79, 70, 229, 0.45);
+}
+
+#sidebar .nav-link.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 15%;
+  bottom: 15%;
+  width: 3.5px;
+  background-color: #818cf8;
+  border-radius: 0 4px 4px 0;
+}
+
+/* Tactile Spring Buttons */
+.btn {
+  transition: transform 0.15s var(--ease-spring), box-shadow 0.15s var(--ease-spring), background-color 0.2s ease, border-color 0.2s ease;
+  user-select: none;
+}
+
+.btn:active {
+  transform: scale(0.97) !important;
+}
+
+/* Shimmer Sweep Animation for Primary Buttons */
+.btn-primary,
+.btn-success,
+#btn-execute-transfer,
+#btn-quick-add-member {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-primary::after,
+.btn-success::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -60%;
+  width: 40%;
+  height: 200%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.22) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: rotate(25deg);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.btn-primary:hover::after,
+.btn-success:hover::after {
+  opacity: 1;
+  animation: buttonShimmer 1.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes buttonShimmer {
+  0% {
+    left: -60%;
+  }
+  100% {
+    left: 140%;
+  }
+}
+
+/* Stat Cards with Ambient Top Glow Border */
+.stat-card {
+  transition: transform 0.25s var(--ease-spring), box-shadow 0.25s var(--ease-spring);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--card-border) !important;
+}
+
+.stat-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, currentColor, transparent 85%);
+  opacity: 0.85;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--elevation-md) !important;
+}
+
+/* Radar Pulse Pips for Live Activity */
+.live-pulse-dot {
+  position: relative;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.live-pulse-dot::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  background-color: inherit;
+  opacity: 0.75;
+  animation: radarPing 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes radarPing {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.8;
+  }
+  75%, 100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+/* Modals with Spring Pop Physics & Frosted Backdrop */
+.modal.fade .modal-dialog {
+  transform: scale(0.96) translateY(12px);
+  transition: transform 0.28s var(--ease-spring), opacity 0.28s var(--ease-spring);
+}
+
+.modal.show .modal-dialog {
+  transform: scale(1) translateY(0);
+}
+
+.modal-backdrop.show {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  background-color: rgba(10, 15, 29, 0.65) !important;
+}
+
+/* Frosted Acrylic Floating Toast */
+#liveToast {
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--elevation-lg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  background-color: var(--glass-bg);
+  border-radius: 14px;
+}
+
+/* Seat Matrix Visual Layout */
+.zone-card {
+  border: 1px solid var(--bs-border-color);
+  border-radius: 1rem;
+  background: var(--bs-body-bg);
+}
+
+.seat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(75px, 1fr));
+  gap: 10px;
+}
+
+.seat-box {
+  aspect-ratio: 1 / 1;
+  border-radius: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  cursor: pointer;
+  transition: transform 0.22s var(--ease-spring), box-shadow 0.22s var(--ease-spring), border-color 0.2s ease;
+  user-select: none;
+  position: relative;
+  border: 2px solid transparent;
+}
+
+.seat-box:hover {
+  transform: translateY(-4px) scale(1.05);
+  z-index: 2;
+  box-shadow: var(--elevation-md) !important;
+}
+
+.seat-box:active {
+  transform: scale(0.97) !important;
+}
+
+/* Seat Status Types */
+.seat-vacant {
+  background-color: var(--bs-body-tertiary);
+  border: 2px dashed var(--bs-secondary-border-subtle) !important;
+  color: var(--bs-secondary-color);
+}
+
+.seat-active {
+  background-color: #e6f4ea;
+  border-color: #34a853 !important;
+  color: #137333;
+}
+
+.seat-expiring {
+  background-color: #fef7e0;
+  border-color: #fbbc04 !important;
+  color: #b06000;
+  animation: pulse-yellow 2s infinite;
+}
+
+.seat-expired {
+  background-color: #fce8e6;
+  border-color: #ea4335 !important;
+  color: #c5221f;
+  animation: pulse-red 2s infinite;
+}
+
+@keyframes pulse-yellow {
+  0% {
+    box-shadow: 0 0 0 0 rgba(251, 188, 4, 0.4);
+  }
+
+  70% {
+    box-shadow: 0 0 0 8px rgba(251, 188, 4, 0);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgba(251, 188, 4, 0);
+  }
+}
+
+@keyframes pulse-red {
+  0% {
+    box-shadow: 0 0 0 0 rgba(234, 67, 53, 0.4);
+  }
+
+  70% {
+    box-shadow: 0 0 0 8px rgba(234, 67, 53, 0);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgba(234, 67, 53, 0);
+  }
+}
+
+.seat-number {
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+.seat-subtext {
+  font-size: 0.65rem;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.legend-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* Custom Table Row Color Coding */
+.member-row-active {
+  background-color: rgba(25, 135, 84, 0.05) !important;
+}
+
+.member-row-expiring {
+  background-color: rgba(255, 193, 7, 0.12) !important;
+}
+
+.member-row-expired {
+  background-color: rgba(220, 53, 69, 0.1) !important;
+}
+
+/* Invoice Paper Box Styling - Always clean white paper document */
+.invoice-box {
+  max-width: 800px;
+  margin: 0 auto;
+  background-color: #ffffff !important;
+  color: #212529 !important;
+}
+
+.invoice-box .text-muted {
+  color: #6c757d !important;
+}
+
+.invoice-box .bg-light {
+  background-color: #f8f9fa !important;
+  color: #212529 !important;
+}
+
+.invoice-box .table {
+  color: #212529 !important;
+  border-color: #dee2e6 !important;
+}
+
+.invoice-box .table-light {
+  background-color: #f8f9fa !important;
+  color: #212529 !important;
+}
+
+.invoice-box .table th,
+.invoice-box .table td {
+  color: #212529 !important;
+  background-color: transparent !important;
+}
+
+/* Search Bar & Input Styling with Glowing Focus Ring */
+.form-control,
+.form-select {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: #6366f1 !important;
+  box-shadow: 0 0 0 3.5px rgba(99, 102, 241, 0.18) !important;
+}
+
+.style-search-bar input:focus {
+  box-shadow: none !important;
+}
+
+/* Frosted Glass Dropdown Menus */
+.dropdown-menu {
+  border: 1px solid var(--glass-border) !important;
+  background-color: var(--glass-bg) !important;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--elevation-lg) !important;
+  border-radius: 12px !important;
+  padding: 6px !important;
+  animation: dropdownFadeIn 0.2s var(--ease-spring);
+}
+
+@keyframes dropdownFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.dropdown-item {
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  border-radius: 6px;
+  padding: 7px 12px;
+}
+
+.dropdown-item:hover {
+  transform: translateX(3px);
+}
+
+/* Top Navbar Frosted Glass */
+header.navbar.sticky-top {
+  background-color: var(--glass-bg) !important;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-bottom: 1px solid var(--card-border) !important;
+  box-shadow: var(--elevation-xs) !important;
+}
+
+/* Interactive Table Hover Enhancements */
+.table tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+.table-hover tbody tr:hover {
+  background-color: rgba(99, 102, 241, 0.04) !important;
+}
+
+[data-bs-theme="dark"] .table-hover tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.04) !important;
+}
+
+/* Dark Mode Overrides for UI Elements */
+[data-bs-theme="dark"] .seat-active {
+  background-color: rgba(25, 135, 84, 0.25);
+  color: #75b798;
+  border-color: #198754 !important;
+}
+
+[data-bs-theme="dark"] .seat-expiring {
+  background-color: rgba(255, 193, 7, 0.25);
+  color: #ffda6a;
+  border-color: #ffc107 !important;
+}
+
+[data-bs-theme="dark"] .seat-expired {
+  background-color: rgba(220, 53, 69, 0.25);
+  color: #ea868f;
+  border-color: #dc3545 !important;
+}
+
+/* Dedicated Print Section - Hidden on Screen */
+#print-section {
+  display: none;
+}
+
+/* VOUCHER RECEIPT SLIP STYLING (As per handwritten Library Receipt Image) */
+.voucher-receipt-box {
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border: 2px solid #000000 !important;
+  border-radius: 4px;
+  padding: 16px 22px;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+}
+
+.voucher-receipt-box * {
+  color: #000000 !important;
+}
+
+.voucher-header-band {
+  text-align: center;
+  border-bottom: 2px solid #000000;
+  padding-bottom: 6px;
+  margin-bottom: 10px;
+}
+
+.voucher-title {
+  font-size: 1.6rem;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  margin-bottom: 2px;
+  text-transform: uppercase;
+}
+
+.voucher-blank-header {
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 2px;
+  color: #444444 !important;
+  margin-bottom: 0;
+}
+
+.voucher-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 10px;
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.voucher-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 8px;
+  border: 2px solid #000000 !important;
+}
+
+.voucher-table th,
+.voucher-table td {
+  border: 1px solid #000000 !important;
+  padding: 7px 10px;
+  font-size: 0.88rem;
+  vertical-align: middle;
+}
+
+.voucher-table th {
+  background-color: #f4f5f7 !important;
+  font-weight: 700;
+  text-align: center;
+}
+
+.voucher-total-row td {
+  font-weight: 800;
+  font-size: 0.95rem;
+  background-color: #fdfdfd !important;
+}
+
+.voucher-footer-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: 14px;
+  padding-top: 8px;
+  border-top: 1px dashed #000000;
+  font-size: 0.85rem;
+}
+
+/* PRINT MEDIA STYLES - Exact Half-A4 / A5 Landscape Receipt Slip Size as per Image */
+@media print {
+  @page {
+    size: 210mm 148mm; /* A5 Landscape (Exact Receipt Voucher Slip) */
+    margin: 4mm 4mm 4mm 4mm;
+  }
+
+  html,
+  body {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Hide all top-level elements except #print-section */
+  body > *:not(#print-section) {
+    display: none !important;
+  }
+
+  /* Show #print-section at top of printed paper */
+  #print-section {
+    display: block !important;
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background-color: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  #print-section .voucher-receipt-box,
+  #print-section .invoice-box {
+    border: 2px solid #000000 !important;
+    box-shadow: none !important;
+    padding: 10px 14px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    background-color: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  #print-section .table,
+  #print-section .voucher-table {
+    color: #000000 !important;
+    border-color: #000000 !important;
+    width: 100% !important;
+  }
+
+  #print-section th,
+  #print-section td {
+    color: #000000 !important;
+    border-color: #000000 !important;
+  }
+
+  #print-section .badge {
+    border: 1px solid #000000 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+    #print-section .member-idcard-box {
+    margin: 8px auto !important;
+    box-shadow: none !important;
+    border: 2px solid #1c1145 !important;
+    width: 290px !important;
+    max-height: 94vh !important;
+    page-break-inside: avoid !important;
+    page-break-after: avoid !important;
+    break-inside: avoid !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
+
+/* VOUCHER LOGO & ID CARD STYLES */
+.voucher-logo-img {
+  max-height: 56px;
+  max-width: 300px;
+  object-fit: contain;
+}
+
+.voucher-subtitle {
+  font-size: 0.78rem;
+  letter-spacing: 2px;
+  font-weight: 600;
+  color: #555555 !important;
+  text-transform: uppercase;
+}
+
+/* MEMBER ID CARD PASS STYLING */
+.member-idcard-box {
+  width: 300px;
+  background: #ffffff;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+}
+
+.idcard-top-banner {
+  background: linear-gradient(135deg, #1c1145 0%, #301b7a 50%, #5227ad 100%);
+  border-bottom: 3px solid #f6a623;
+  padding: 10px 10px 8px 10px;
+}
+
+.idcard-tagline {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #ffd166;
+  text-transform: uppercase;
+}
+
+.idcard-avatar-circle {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: #f0f4ff;
+  border: 2.5px solid #5227ad;
+  box-shadow: 0 3px 8px rgba(82, 39, 173, 0.18);
+  overflow: hidden;
+}
+
+.idcard-seat-badge .badge {
+  letter-spacing: 0.5px;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(82, 39, 173, 0.25);
+  padding: 4px 14px;
+}
+
+.idcard-info-table {
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.idcard-qr-box {
+  border: 1px dashed #cbd5e1;
+  background-color: #f8fafc;
+  padding: 4px;
+}
+
+.idcard-qr-box img,
+.idcard-qr-box canvas {
+  margin: 0 auto;
+  display: block;
+  max-width: 80px;
+  max-height: 80px;
+}
+
+/* ========================================================
+   LOGIN SCREEN OVERLAY & CARD
+   ======================================================== */
+.login-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: radial-gradient(circle at 50% 20%, #1e124a 0%, #0d0822 65%, #05030e 100%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  overflow-y: auto;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 440px;
+  background: rgba(22, 16, 46, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 20px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 40px rgba(82, 39, 173, 0.25);
+  animation: loginCardFadeIn 0.35s ease-out;
+}
+
+@keyframes loginCardFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* ========================================================
+   MULTI-SHIFT SEAT STYLING
+   ======================================================== */
+.seat-box.seat-partial {
+  background: linear-gradient(135deg, rgba(75, 43, 214, 0.12), rgba(246, 166, 35, 0.12));
+  border: 1.5px dashed #4b2bd6;
+  color: #1e124a;
+}
+
+[data-bs-theme="dark"] .seat-box.seat-partial {
+  background: linear-gradient(135deg, rgba(121, 82, 245, 0.2), rgba(246, 166, 35, 0.15));
+  border-color: #ffd166;
+  color: #ffd166;
+}
+
+.seat-slots-row {
+  display: flex;
+  gap: 2px;
+  justify-content: center;
+  align-items: center;
+  margin-top: 2px;
+}
+
+.slot-pill {
+  font-size: 0.58rem;
+  font-weight: 800;
+  padding: 0 3px;
+  border-radius: 3px;
+  line-height: 1.3;
+  display: inline-block;
+}
+
+.slot-pill.taken {
+  background-color: #5227ad;
+  color: #ffffff;
+}
+
+.slot-pill.free {
+  background-color: rgba(100, 116, 139, 0.2);
+  color: #64748b;
+  border: 1px dashed rgba(100, 116, 139, 0.4);
+}
+
+/* ========================================================
+   DEPOSIT REFUND & CLEARANCE VOUCHER
+   ======================================================== */
+.clearance-voucher-box {
+  width: 100%;
+  max-width: 680px;
+  background: #ffffff;
+  color: #111111;
+  padding: 24px;
+  border: 2px solid #222222;
+  border-radius: 8px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+/* ========================================================
+   BULK ID CARDS PRINT (A4 SHEET)
+   ======================================================== */
+.bulk-a4-sheet-container {
+  max-width: 820px;
+  min-height: 1000px;
+  border: 1px solid #d1d5db;
+}
+
+.bulk-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.bulk-grid-8 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.bulk-card-item {
+  page-break-inside: avoid;
+  break-inside: avoid;
+  border: 1px dashed #cbd5e1;
+  padding: 6px;
+  background: #ffffff;
+  display: flex;
+  justify-content: center;
+}
+
+.bulk-grid-8 .member-idcard-box {
+  width: 250px;
+  transform: scale(0.92);
+  transform-origin: top center;
+  margin-bottom: -15px;
+}
+
+/* Print specific for bulk ID Cards */
+@media print {
+  #print-section .clearance-voucher-box {
+    border: 2px solid #000000 !important;
+    padding: 16px !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    color: #000000 !important;
+  }
+
+  #print-section .bulk-a4-sheet-container {
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  #print-section .bulk-grid-4 {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 16px !important;
+  }
+
+  #print-section .bulk-grid-8 {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8px !important;
+  }
+
+  #print-section .bulk-card-item {
+    border: 1px dashed #777777 !important;
+    padding: 4px !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+}
+
+/* ========================================================
+   LOCKER RENTAL MATRIX STYLING
+   ======================================================== */
+.locker-box {
+  background: var(--card-surface);
+  transition: transform 0.22s var(--ease-spring), box-shadow 0.22s var(--ease-spring), border-color 0.2s ease;
+  border-width: 1.5px !important;
+  border-radius: 12px;
+}
+
+.locker-box:hover {
+  transform: translateY(-4px) scale(1.03);
+  box-shadow: var(--elevation-md) !important;
+}
+
+.locker-box:active {
+  transform: scale(0.97) !important;
+}
+
+.locker-vents {
+  display: flex;
+  gap: 3px;
+  justify-content: center;
+}
+
+.locker-vents span {
+  display: inline-block;
+  width: 14px;
+  height: 2px;
+  background-color: #cbd5e1;
+  border-radius: 2px;
+}
+
+[data-bs-theme="dark"] .locker-vents span {
+  background-color: #475569;
+}
+
+.locker-handle-slot {
+  width: 32px;
+  height: 32px;
+  margin: 4px auto;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f1f5f9;
+}
+
+[data-bs-theme="dark"] .locker-handle-slot {
+  background-color: #1e293b;
+}
+
+.locker-vacant {
+  border-color: #22c55e !important;
+  background-color: #f0fdf4;
+}
+
+[data-bs-theme="dark"] .locker-vacant {
+  background-color: rgba(34, 197, 94, 0.08);
+  border-color: #16a34a !important;
+}
+
+.locker-occupied {
+  border-color: #6366f1 !important;
+  background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+}
+
+[data-bs-theme="dark"] .locker-occupied {
+  background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 100%);
+  border-color: #818cf8 !important;
+}
+
+.locker-expiring {
+  border-color: #f59e0b !important;
+  background-color: #fffbeb;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.2) !important;
+}
+
+[data-bs-theme="dark"] .locker-expiring {
+  background-color: rgba(245, 158, 11, 0.1);
+  border-color: #fbbf24 !important;
+}
+
+.locker-expired {
+  border-color: #ef4444 !important;
+  background-color: #fef2f2;
+}
+
+[data-bs-theme="dark"] .locker-expired {
+  background-color: rgba(239, 68, 68, 0.1);
+  border-color: #f87171 !important;
+}
+
+/* ========================================================
+   WALK-IN PASSES & LIVE COUNTDOWN
+   ======================================================== */
+.animate-pulse {
+  animation: pulseAnimation 1.5s infinite;
+}
+
+@keyframes pulseAnimation {
+  0% { opacity: 1; }
+  50% { opacity: 0.4; }
+  100% { opacity: 1; }
+}
+
+/* ========================================================
+   PRINT COUNTER CALCULATOR
+   ======================================================== */
+.print-calc-card {
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+[data-bs-theme="dark"] .print-calc-card {
+  background: #111827;
+}
+
+/* ========================================================
+   INVOICE STUDIO & DUAL A4 PRINT STYLES
+   ======================================================== */
+.studio-template-card {
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  border: 2px solid transparent !important;
+}
+
+.studio-template-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.08) !important;
+}
+
+.studio-template-card.active {
+  border-color: #4f46e5 !important;
+  background-color: rgba(79, 70, 229, 0.04);
+}
+
+.studio-paper-sheet {
+  background: #ffffff;
+  color: #111827;
+  width: 100%;
+  max-width: 820px;
+  min-height: 1080px;
+  margin: 0 auto;
+  padding: 24px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  border-radius: 8px;
+  position: relative;
+  box-sizing: border-box;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+/* Dual A4 Container (Fits exactly 2 half-page receipts) */
+.studio-dual-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  min-height: 1020px;
+}
+
+.studio-invoice-half {
+  flex: 1;
+  max-height: 485px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+}
+
+/* Scissor cut line between the 2 half-page invoices */
+.studio-scissor-cut-line {
+  margin: 10px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  color: #64748b;
+  font-size: 0.75rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  font-weight: 600;
+  user-select: none;
+}
+
+.studio-scissor-cut-line::before,
+.studio-scissor-cut-line::after {
+  content: "";
+  flex: 1;
+  border-bottom: 2px dashed #94a3b8;
+  margin: 0 12px;
+}
+
+/* Template Themes */
+/* 1. Dual A4 Clean Voucher */
+.template-dual-a4 .voucher-half-box {
+  border: 1.5px solid #0f172a;
+  border-radius: 6px;
+  padding: 10px 14px;
+  background: #ffffff;
+}
+
+/* 2. Modern Minimalist */
+.template-modern .voucher-half-box {
+  border: 1.5px solid #e2e8f0;
+  border-top: 4px solid #4f46e5;
+  border-radius: 8px;
+  padding: 12px 16px;
+  background: #ffffff;
+}
+.template-modern .modern-accent {
+  color: #4f46e5;
+}
+.template-modern .modern-table thead {
+  background-color: #f8fafc;
+}
+
+/* 3. Official Classic Voucher */
+.template-classic .voucher-half-box {
+  border: 3px double #000000;
+  border-radius: 0;
+  padding: 10px 14px;
+  background: #ffffff;
+}
+.template-classic .classic-border {
+  border: 1px solid #000000;
+}
+
+/* 4. Elegant Dark Slate Accent */
+.template-dark-accent .voucher-half-box {
+  border: 1.5px solid #1e293b;
+  border-radius: 8px;
+  padding: 12px 16px;
+  background: #ffffff;
+}
+.template-dark-accent .dark-header-band {
+  background: #1e293b;
+  color: #ffffff;
+  border-radius: 4px;
+  padding: 6px 12px;
+}
+
+/* 5. Thermal / Monospace Voucher */
+.template-thermal .voucher-half-box {
+  border: 2px dashed #334155;
+  border-radius: 4px;
+  padding: 12px;
+  font-family: 'Courier New', Courier, monospace !important;
+  background: #ffffff;
+}
+
+/* 6. Custom / User Imported Template */
+.template-custom .voucher-half-box {
+  border: 2px solid var(--custom-accent-color, #0284c7);
+  border-radius: 8px;
+  padding: 12px 16px;
+  background: #ffffff;
+}
+
+/* ========================================================
+   PRINT RULES FOR 2-IN-1 A4 INVOICES (ZERO OVERFLOW)
+   ======================================================== */
+@media print {
+  body.print-studio-dual-mode > *:not(#print-section) {
+    display: none !important;
+  }
+
+  body.print-studio-dual-mode {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 5mm;
+  }
+
+  #print-section.print-studio-dual-sheet {
+    display: block !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 286mm !important;
+    max-height: 287mm !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    page-break-after: avoid !important;
+    page-break-inside: avoid !important;
+    break-after: avoid !important;
+    break-inside: avoid !important;
+    box-sizing: border-box !important;
+    background: #ffffff !important;
+  }
+
+  #print-section.print-studio-dual-sheet .studio-dual-container {
+    height: 286mm !important;
+    max-height: 286mm !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    box-sizing: border-box !important;
+  }
+
+  #print-section.print-studio-dual-sheet .studio-invoice-half {
+    height: 136mm !important;
+    max-height: 137mm !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+    padding: 0 !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  #print-section.print-studio-dual-sheet .studio-scissor-cut-line {
+    margin: 3mm 0 !important;
+    height: 6mm !important;
+    font-size: 8pt !important;
+  }
+
+  #print-section.print-studio-dual-sheet .voucher-half-box {
+    height: 100% !important;
+    box-sizing: border-box !important;
+    padding: 8px 12px !important;
+    border: 1.5px solid #000000 !important;
+  }
+
+  #print-section.print-studio-dual-sheet table {
+    margin-bottom: 4px !important;
+  }
+
+  #print-section.print-studio-dual-sheet th,
+  #print-section.print-studio-dual-sheet td {
+    padding: 3px 6px !important;
+    font-size: 8pt !important;
+  }
+
+  #print-section.print-studio-dual-sheet .badge {
+    border: 1px solid #000 !important;
+    font-size: 7pt !important;
+    padding: 1px 4px !important;
+  }
+}
+
+/* =====================================================================
+   HALF-A4 DEDICATED INVOICE PRINT TAB STYLES
+   ===================================================================== */
+.halfa4-a4-sheet-preview {
+  width: 100%;
+  max-width: 650px;
+  min-height: 860px;
+  background-color: #ffffff !important;
+  border: 1px solid #cbd5e1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 12px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+}
+
+.halfa4-a5-sheet-preview {
+  width: 100%;
+  max-width: 650px;
+  min-height: 440px;
+  background-color: #ffffff !important;
+  border: 1px solid #cbd5e1;
+  position: relative;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+}
+
+.halfa4-half-box {
+  width: 100%;
+  min-height: 380px;
+  box-sizing: border-box;
+  transition: all 0.2s ease-in-out;
+}
+
+.halfa4-cut-line {
+  width: 100%;
+  border-top: 2px dashed #94a3b8;
+  text-align: center;
+  position: relative;
+  margin: 14px 0;
+  height: 1px;
+}
+
+.halfa4-cut-line span {
+  position: relative;
+  top: -11px;
+  background-color: #f1f5f9;
+  padding: 2px 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #64748b;
+  border-radius: 9999px;
+  border: 1px solid #cbd5e1;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.halfa4-blank-placeholder,
+.halfa4-used-placeholder {
+  min-height: 360px;
+}
+
+.halfa4-print-box {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border: 2px solid #000000 !important;
+}
+
+.halfa4-print-box * {
+  color: #000000 !important;
+}
+
+/* ==========================================================================
+   SMART FEES, RENEWALS, MEMBER LEDGER & PAYMENT RECONCILIATION STYLES
+   ========================================================================== */
+
+.recon-card {
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  background-color: var(--bs-body-bg);
+}
+
+.recon-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+}
+
+.recon-card.pending-border {
+  border-left: 4px solid #f59e0b !important;
+}
+
+#upi-qrcode-container canvas,
+#upi-qrcode-container img {
+  display: block;
+  margin: 0 auto;
+  border-radius: 8px;
+  max-width: 100%;
+  height: auto;
+}
+
+#ledger-printable-statement {
+  background-color: #ffffff;
+  color: #1e293b;
+}
+
+[data-bs-theme="dark"] #ledger-printable-statement {
+  background-color: #1e293b !important;
+  color: #f1f5f9 !important;
+  border-color: #334155 !important;
+}
+
+[data-bs-theme="dark"] #ledger-printable-statement .table {
+  color: #f1f5f9 !important;
+}
+
+[data-bs-theme="dark"] #ledger-printable-statement .table-light {
+  background-color: #0f172a !important;
+  color: #94a3b8 !important;
+}
+
+/* Specific styling for Ledger transaction figures */
+.ledger-debit {
+  font-family: 'SF Mono', SFMono-Regular, ui-monospace, Menlo, Consolas, monospace;
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.ledger-credit {
+  font-family: 'SF Mono', SFMono-Regular, ui-monospace, Menlo, Consolas, monospace;
+  color: #16a34a;
+  font-weight: 600;
+}
+
+.ledger-balance {
+  font-family: 'SF Mono', SFMono-Regular, ui-monospace, Menlo, Consolas, monospace;
+  font-weight: 700;
+}
+
+/* Print mode for Account Ledger */
+@media print {
+  body.print-ledger-mode * {
+    visibility: hidden;
+  }
+
+  body.print-ledger-mode #ledger-print-section,
+  body.print-ledger-mode #ledger-print-section * {
+    visibility: visible !important;
+  }
+
+  body.print-ledger-mode #ledger-print-section {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    padding: 20px !important;
+  }
+}
+
+/* ==========================================================================
+   MEMBER TRANSFER, UPGRADE & CASH/UPI RECONCILIATION STYLES
+   ========================================================================== */
+
+.cash-denom-input {
+  font-weight: 700;
+  color: var(--bs-body-color);
+  background-color: var(--bs-body-bg);
+}
+
+.cash-denom-input:focus {
+  border-color: #0d6efd;
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+}
+
+#transfer-clearance-printable {
+  background-color: #ffffff !important;
+  color: #1e293b !important;
+}
+
+[data-bs-theme="dark"] #transfer-clearance-printable {
+  background-color: #1e293b !important;
+  color: #f1f5f9 !important;
+  border-color: #334155 !important;
+}
+
+[data-bs-theme="dark"] #transfer-clearance-printable .table {
+  color: #f1f5f9 !important;
+}
+
+[data-bs-theme="dark"] .recon-matched-tbody tr:hover,
+[data-bs-theme="dark"] .recon-ghost-tbody tr:hover,
+[data-bs-theme="dark"] .recon-unclaimed-tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+/* Member Seat Transfer & Plan Upgrade Modal Smooth Scrolling */
+#transferUpgradeModal .modal-dialog {
+  max-height: calc(100vh - 2.5rem);
+}
+
+#transferUpgradeModal .modal-content {
+  max-height: calc(100vh - 2.5rem);
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+#transferUpgradeModal .modal-body {
+  overflow-y: auto !important;
+  max-height: calc(100vh - 170px) !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Categorized Sidebar Section Headings */
+.sidebar-heading {
+  font-size: 0.68rem !important;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-top: 0.5rem;
+}
+
+[data-bs-theme="dark"] .sidebar-heading {
+  color: #64748b;
+}
+
+/* QR Code Card Styling */
+#qp-page-qr-container img,
+#qp-page-qr-container canvas {
+  margin: 0 auto;
+  border-radius: 8px;
+}
