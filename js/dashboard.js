@@ -14,6 +14,23 @@ const DashboardModule = {
     this.renderActionTable();
     this.renderCharts();
     this.setupEventListeners();
+    this.refreshBackendSummary();
+  },
+
+  async refreshBackendSummary() {
+    if (!LibraryApi.isAuthenticated()) return;
+    try {
+      const summary = await LibraryApi.dashboard();
+      const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+      set('dash-stat-active', summary.books);
+      set('dash-stat-expired', summary.overdue_loans);
+      set('dash-stat-waiting', summary.active_reservations);
+      set('dash-stat-seat-count', `${summary.available_copies} / ${summary.copies} Copies available`);
+      set('sidebar-members-badge', summary.users);
+    } catch (error) {
+      // Local operational screens remain usable if the API is temporarily unavailable.
+      console.warn('Could not load library dashboard data.', error);
+    }
   },
 
   setupEventListeners() {

@@ -1,0 +1,18 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block content %}
+<div id="content-main">
+  <h1>Library Operations Dashboard</h1>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:20px 0;">
+    <div class="module"><h2>Catalog</h2><p style="font-size:28px">{{ library_dashboard.books }}</p><a href="{% url 'admin:library_book_changelist' %}">View books</a></div>
+    <div class="module"><h2>Available copies</h2><p style="font-size:28px">{{ library_dashboard.available_copies }} / {{ library_dashboard.copies }}</p><a href="{% url 'admin:library_bookcopy_changelist' %}">View copies</a></div>
+    <div class="module"><h2>Active loans</h2><p style="font-size:28px">{{ library_dashboard.active_loans }}</p><a href="{% url 'admin:library_borrowtransaction_changelist' %}">View loans</a></div>
+    <div class="module"><h2>Overdue loans</h2><p style="font-size:28px">{{ library_dashboard.overdue_loans }}</p><a href="{% url 'admin:library_borrowtransaction_changelist' %}?status__exact=active">Review loans</a></div>
+    <div class="module"><h2>Reservations</h2><p style="font-size:28px">{{ library_dashboard.active_reservations }}</p><a href="{% url 'admin:library_reservation_changelist' %}">View reservations</a></div>
+    <div class="module"><h2>Open fines</h2><p style="font-size:28px">{{ library_dashboard.open_fines }}</p><a href="{% url 'admin:library_fine_changelist' %}?status__exact=open">View fines</a></div>
+    <div class="module"><h2>Users</h2><p style="font-size:28px">{{ library_dashboard.users }}</p><a href="{% url 'admin:auth_user_changelist' %}">Manage users</a></div>
+  </div>
+  {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
+</div>
+{% endblock %}

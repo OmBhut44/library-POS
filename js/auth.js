@@ -1,26 +1,16 @@
 /**
  * Authentication Module for Prime Reading Library POS
- * Handles Admin Login with credentials:
- * Email: admin@gmail.com
- * Password: Admin
+ * Handles authenticated API sign-in for the POS.
  */
 
-const AUTH_STORAGE_KEY = 'prl_admin_logged_in';
-
 const AuthModule = {
-  // Hardcoded Admin Credentials
-  credentials: {
-    email: 'admin@gmail.com',
-    password: 'Admin'
-  },
-
   init() {
     this.setupEventListeners();
     this.checkAuthState();
   },
 
   isLoggedIn() {
-    return localStorage.getItem(AUTH_STORAGE_KEY) === 'true';
+    return LibraryApi.isAuthenticated();
   },
 
   checkAuthState() {
@@ -68,7 +58,7 @@ const AuthModule = {
     }
   },
 
-  handleLogin() {
+  async handleLogin() {
     const emailInput = document.getElementById('login-email-input');
     const passInput = document.getElementById('login-password-input');
     const alertBox = document.getElementById('login-alert-box');
@@ -76,9 +66,8 @@ const AuthModule = {
     const email = (emailInput.value || '').trim();
     const pass = passInput.value || '';
 
-    if (email.toLowerCase() === this.credentials.email.toLowerCase() && pass === this.credentials.password) {
-      // Valid Credentials
-      localStorage.setItem(AUTH_STORAGE_KEY, 'true');
+    try {
+      await LibraryApi.login(email, pass, document.getElementById('login-remember-check')?.checked);
       if (alertBox) alertBox.classList.add('d-none');
 
       const loginOverlay = document.getElementById('login-screen-overlay');
@@ -87,18 +76,17 @@ const AuthModule = {
       if (loginOverlay) loginOverlay.classList.add('d-none');
       if (appWrapper) appWrapper.classList.remove('d-none');
 
-      showToast('Welcome back, Admin! Logged in successfully.', 'success');
+      showToast('Signed in successfully.', 'success');
 
       // Refresh Dashboard and other views
       if (window.DashboardModule) DashboardModule.init();
       if (window.SeatsModule) SeatsModule.init();
-    } else {
-      // Invalid Credentials
+    } catch (error) {
       if (alertBox) {
-        alertBox.textContent = 'Invalid email or password! Please check your credentials.';
+        alertBox.textContent = error.message || 'Unable to sign in. Please check your credentials.';
         alertBox.classList.remove('d-none');
       }
-      showToast('Invalid credentials. Use admin@gmail.com / Admin', 'danger');
+      showToast('Sign-in failed.', 'danger');
     }
   },
 
@@ -107,8 +95,8 @@ const AuthModule = {
       'Logout from Library POS?',
       'Are you sure you want to log out of Prime Reading Library admin session?',
       'Logout',
-      () => {
-        localStorage.removeItem(AUTH_STORAGE_KEY);
+      async () => {
+        await LibraryApi.logout();
         const loginOverlay = document.getElementById('login-screen-overlay');
         const appWrapper = document.getElementById('app-wrapper');
 
